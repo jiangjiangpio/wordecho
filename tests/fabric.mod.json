@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"worldmind_localsmoke","version":"1.0.0","environment":"client","entrypoints":{"client":["wm.test.LocalSmoke"]},"depends":{"worldmind":"1.1.0"}}

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"wordecho","name":"WordEcho","version":"0.1.2","mixins":["wordecho.mixins.json"],"environment":"*","entrypoints":{"main":["wordecho.WordEcho"]},"depends":{"fabricloader":">=0.19.3","fabric-api":"*","minecraft":"1.21.11","java":">=21"}}

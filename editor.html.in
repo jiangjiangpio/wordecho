@@ -1,0 +1,109 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>WordEcho · 配置工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#202932;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;--green:#137555;--line:#dce1e6}header,nav,.row,button,.toggle{display:flex;align-items:center;gap:10px}header{background:white;border-bottom:1px solid var(--line);padding:16px 4%;flex-wrap:wrap}strong{font-size:19px;display:flex;align-items:center;gap:9px}strong svg{width:30px;height:30px;color:var(--green)}small,.sub{color:#63717d;font-size:13px}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #cfd6dd;border-radius:6px;padding:8px 11px;min-width:0}button{cursor:pointer;justify-content:center;white-space:nowrap;min-height:38px}button:hover{border-color:var(--green);color:var(--green)}svg{width:17px;height:17px;flex:none}button.primary{background:var(--green);color:white;border-color:var(--green)}input,select,textarea{width:100%;margin-top:6px}input:focus,select:focus,textarea:focus{outline:2px solid #67ba9f}textarea{min-height:100px;resize:vertical}label{display:block;font-size:13px;font-weight:550;min-width:0;overflow-wrap:anywhere}input,select,textarea{font-size:14px;font-weight:400}input[type=checkbox]{appearance:none;background:#bcc5cc;border:0;width:34px;height:20px;border-radius:20px;padding:3px;margin:0;cursor:pointer;flex:none}input:checked{background:var(--green)}input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;background:white;border-radius:50%}input:checked:before{margin-left:14px}.toggle{padding:10px 0}.spacer{flex:1}.row{flex-wrap:wrap}.row>*{max-width:100%}main{max-width:1220px;margin:28px auto;padding:0 4%}nav{flex-wrap:wrap;gap:4px;background:#e8edf0;padding:4px;border-radius:7px}nav button{border:0;background:none;min-height:32px;padding:5px 13px;color:#53616d}nav .on,.on{background:white;color:var(--green);box-shadow:0 1px 4px #18263719;font-weight:600}h1{font-size:24px;margin:0}h2{font-size:16px;margin:22px 0 10px;display:flex;gap:8px;align-items:center}h2 svg{color:var(--green)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;margin-top:16px}.layout>*{min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.wide{grid-column:1/-1}.panel{background:white;border:1px solid var(--line);padding:22px;border-radius:8px;margin-top:18px}.panel h2:first-child{margin-top:0}hr{border:0;border-top:1px solid var(--line);margin:22px 0}.list{max-height:65vh;overflow:auto;margin-top:14px}.list button{width:100%;justify-content:start;border:0;background:none;white-space:normal;overflow-wrap:anywhere;text-align:left}.list button.on{background:#dcf4ea;box-shadow:none}.dot{height:8px;width:8px;border-radius:8px;background:#bbc2cb;flex:none}.dot.live{background:#27a272}.tree{border-left:2px solid #8aafda;padding-left:16px;margin:14px 0}.tree .row{margin:8px 0}.tree select,.tree input{margin:0;flex:1;min-width:90px}.tree select{max-width:155px}.code{font:13px/1.6 Consolas,monospace;min-height:55vh}.note{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#172e30;color:white;padding:10px 18px;border-radius:6px;z-index:10;max-width:90%;overflow-wrap:anywhere}.note:empty{display:none}.scene{background:#152b30;color:white;padding:20px;border-radius:8px;margin-top:18px;overflow-wrap:anywhere}.scene small{color:#bcd3cd}.scene b{color:#84eab4}.scene p{margin-bottom:0}.tag{color:#25624a;background:#e0f3e9;padding:4px 9px;border-radius:5px}dialog{border:1px solid var(--line);border-radius:8px;width:min(580px,92%);padding:24px}dialog::backdrop{background:#16212d66}pre{max-height:45vh;overflow:auto;background:#f2f5f7;padding:14px}.side{margin-top:18px}.side button{max-width:100%}.advanced{grid-template-columns:245px minmax(0,1fr)}.metric{font-size:24px;font-weight:600}.mobile{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:8px}.list{max-height:190px}header{gap:6px}header nav{order:5;width:100%}header nav button{flex:1}header small{display:none}main{margin:16px auto}.panel{padding:14px}.grid{gap:10px}button{padding:7px 9px}nav button{padding:6px 8px}.tree{padding-left:7px}strong{font-size:16px}.desktop{display:none}.mobile{display:block}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}header strong{width:100%}header .spacer{display:none}.row{gap:6px}}
+/*theme*/
+</style>
+<body><div id="rail"></div><div id="desk"><header></header><main><h1>WordEcho</h1><p>正在载入工作台…</p><noscript>请启用 JavaScript 后重新打开。</noscript></main></div><input hidden type=file id=file accept=".json"><dialog></dialog><div class=note role=status></div>
+<script>
+/*data*/
+const $=s=>document.querySelector(s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let c=structuredClone(defaults),tab=0,idx=2,prof=c.primary,person=c.active,keys=Object.create(null),actions=[],timer,raw=null
+const tabs=['快捷配置','模型接口','人格设定','事件规则','运行策略','JSON'],symbols=['sliders-horizontal','network','bot','workflow','settings-2','braces']
+function note(s){$('.note').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('.note').textContent='',4200)}
+function bind(fn){return actions.push(fn)-1}
+function btn(icon,t,fn,cls='',title=t){return `<button class="${cls}" title="${esc(title)}" onclick="actions[${bind(fn)}]()">${icons[icon]||''}${esc(t)}</button>`}
+function field(o,k,label,options,change=false,cls=''){
+ let v=o[k],bool=typeof v=='boolean',num=typeof v=='number',json=options=='json',area=json||options=='area'
+ const h=`onchange="actions[${bind(el=>{try{
+ if(num&&(!el.value||!Number.isFinite(+el.value)))throw Error('请输入数值')
+ let val=bool?el.checked:num?+el.value:json?JSON.parse(el.value):el.value
+ if(json&&(!val||Array.isArray(val)||typeof val!='object'))throw Error('需要 JSON 对象')
+ o[k]=val;dirty=true;if(change)draw()
+ }catch(e){note(e.message);el.value=json?JSON.stringify(v):v}})}](this)"`
+ let ctrl=area?`<textarea ${h}>${esc(json?JSON.stringify(v,null,2):v)}</textarea>`:options&&options!='password'?`<select ${h}>${Object.entries(options).map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select>`:`<input ${h} type="${bool?'checkbox':num?'number':options=='password'?'password':'text'}" ${bool&&v?'checked':''} value="${esc(v??'')}" autocomplete=off>`
+ return `<label class="${cls} ${bool?'toggle':''}">${bool?ctrl:''}${esc(label)}${bool?'':ctrl}</label>`
+}
+const profileLabel=(set,key)=>set===c.providers&&key==='第三方 Flash'?'第三方 API':key
+const choices=o=>Object.fromEntries(Object.keys(o).map(a=>[a,profileLabel(o,a)])),grid=s=>`<div class=grid>${s}</div>`,head=(i,t)=>`<h2>${icons[i]}${t}</h2>`,panel=s=>`<section class=panel>${s}</section>`
+function download(obj,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function go(n){if(!applyRaw())return;tab=n;draw();window.scrollTo(0,0)}
+function secret(p){
+let levels={'':'模型默认',low:'低',medium:'中',high:'高',xhigh:'极高'}
+if(p.protocol==='deepseek')levels={'':'模型默认',none:'关闭',low:'低',medium:'中',high:'高',max:'最高'}
+if(p.effort&&!Object.hasOwn(levels,p.effort))levels[p.effort]=p.effort
+let tools=field(p,'effort','思考强度',levels)+field(p,'web','允许联网搜索')
+if(!p.keyRef)return tools;keys[p.keyRef]??=''
+if(online)return tools+field(keys,p.keyRef,refs.includes(p.keyRef)?'密钥已设置 · ••••••••（留空保留）':'API Key · 仅写入服务器','password',false,'wide')
+return tools+field(keys,p.keyRef,'API Key · 单独导出','password',false,'wide')+`<div class="wide row">${btn('key-round','导出 keys.json',()=>download(keys,'keys.json'))}<small>仅在服务器保存密钥文件</small></div>`}
+function dual(side,body){return `<div class="layout advanced"><aside class=side>${side}</aside><div>${panel(body)}</div></div>`}
+function fields(o,labels){return Object.entries(labels).map(([k,l])=>field(o,k,l)).join('')}
+function profiles(isAPI){
+ let set=isAPI?c.providers:c.personas,key=isAPI?prof:person,o=set[key],select=k=>{if(isAPI)prof=k;else person=k;draw()}
+ let add=()=>{let k=prompt('新档案名称')?.trim();if(!k||k in set)return;dirty=true;set[k]=structuredClone(o);if(isAPI)set[k].keyRef=k+'_KEY';select(k)}
+ let del=()=>{
+ if(Object.keys(set).length<2||(isAPI?key===c.primary||key===c.fallback||Object.values(c.personas).some(a=>a.provider===key):key===c.active||c.rules.some(r=>r.persona===key)))return note('此档案正在使用')
+ if(confirm('删除档案？')){dirty=true;delete set[key];select(Object.keys(set)[0])}}
+ return dual(btn('plus','复制为新档案',add)+`<div class=list>${Object.keys(set).map(k=>btn(isAPI?'network':'bot',profileLabel(set,k),()=>select(k),k===key?'on':'')).join('')}</div>`,
+ `<div class=row><h1>${esc(profileLabel(set,key))}</h1><div class=spacer></div>${btn('trash-2','',del,'','删除档案')}</div><hr>`+(isAPI?
+ grid(field(c,'primary','主模型',choices(set))+field(c,'fallback','备用模型',{'':'不切换',...choices(set)})+field(o,'protocol','接口协议',{chat:'Chat Completions',responses:'Responses',deepseek:'DeepSeek Chat'},true)+field(o,'model','模型 ID')+field(o,'baseUrl','Base URL 或完整接口路径',null,false,'wide')+field(o,'keyRef','密钥名称 / 环境变量',null,true)+field(o,'window','模型上下文上限')+secret(o)+fields(o,{timeout:'超时（秒）',retries:'重试次数',maxOutput:'输出 Token 上限',temperature:'温度（-1 跟随模型）',topP:'Top P（-1 跟随模型）',stream:'流式接收'})+field(o,'headers','附加请求头 · {key} 引用密钥','json',false,'wide')+field(o,'extra','请求参数覆盖 · JSON','json',false,'wide')):
+ grid(field(c,'active','默认人格',choices(set))+field(o,'provider','专用模型',{'':'使用主模型',...choices(c.providers)})+field(o,'chance','事件发言率 (%)')+field(o,'prompt','系统提示词','area',false,'wide'))))
+}
+const providers=()=>profiles(true),personas=()=>profiles(false)
+const labels={detail:'事件详情',player:'玩家',count:'数量 / 距离',dimension:'维度',online:'在线人数',health:'生命值',weather:'天气',time:'昼夜',pos:'坐标',event:'事件 ID'}
+const leaf=()=>({field:'detail',op:'contains',value:''})
+function tree(n,parent,i){
+ let del=parent&&parent.op!='not'?btn('trash-2','',()=>{dirty=true;parent.children.splice(i,1);draw()},'','删除条件'):''
+ if(!n.children)return `<div class=row>${field(n,'field','',labels)}${field(n,'op','',{eq:'等于',ne:'不等于',contains:'包含',gte:'≥',lte:'≤'})}${field(n,'value','')}${del}</div>`
+ function add(op){dirty=true;n.children.push(op?{op,children:[leaf()]}:leaf());draw()}
+ return `<div class=tree><div class=row>${field(n,'op','',n.op=='not'?{not:'NOT · 取反'}:{and:'AND · 全部',or:'OR · 任一'},true)}${n.op=='not'?'':btn('plus','条件',()=>add())+btn('plus','条件组',()=>add('or'))+btn('plus','取反',()=>add('not'))}${del}</div>${n.children.map((v,i)=>tree(v,n,i)).join('')}</div>`
+}
+function match(n,d){
+ let s=String(d[n.field]??'').toLowerCase(),v=String(n.value).toLowerCase()
+ switch(n.op){case 'and':return n.children.every(x=>match(x,d));case 'or':return n.children.some(x=>match(x,d));case 'not':return !match(n.children[0],d);case 'eq':return s===v;case 'ne':return s!==v;case 'contains':return s.includes(v);case 'gte':return s!==''&&v!==''&&+s>=+v;case 'lte':return s!==''&&v!==''&&+s<=+v}
+}
+function rules(){
+ let r=c.rules[idx]
+ function add(copy){let rule=structuredClone(copy?r:defaults.rules[3]);rule.name=copy?r.name+' 副本':'新规则';rule.priority++;dirty=true;c.rules.unshift(rule);idx=0;draw()}
+ function simulate(){
+ let data=prompt('模拟事件字段（JSON）',JSON.stringify({event:r.event,player:'Alex',detail:'minecraft:diamond',count:1,dimension:'minecraft:overworld',online:3,weather:'clear',time:'day',health:20}))
+ if(data)try{let d=JSON.parse(data);note(d.event===r.event&&match(r.when,d)?'条件命中 · 未计入开关、概率和冷却':'条件未命中')}catch{note('JSON 格式错误')}}
+ return dual(btn('plus','新建规则',()=>add(false))+`<div class=list>${c.rules.map((v,i)=>`<button class="${idx===i?'on':''}" onclick="idx=${i};draw()"><span class="dot ${v.enabled?'live':''}"></span>${esc(v.name)}</button>`).join('')}</div>`,
+ `<div class=row>${field(r,'enabled','启用',null,true)}<div class=spacer></div>${btn('play','模拟条件',simulate)}${btn('copy','',()=>add(true),'','复制规则')}${btn('trash-2','',()=>{if(c.rules.length>1&&confirm('删除此规则？')){dirty=true;c.rules.splice(idx,1);idx=0;draw()}},'','删除规则')}</div>`+head('radio','01　触发事件')+grid(field(r,'name','规则名称',null,true)+field(r,'event','触发器',events)+fields(r,{priority:'优先级',chance:'概率 (%)',cooldown:'冷却（秒）',remember:'长期记忆'}))+head('workflow','02　判断条件')+tree(r.when)+head('messages-square','03　执行与输出')+grid(field(r,'action','动作',{ai:'生成 AI 回复',template:'固定模板',silent:'静默'},true)+field(r,'persona','人格',{'':'跟随默认',...choices(c.personas)})+field(r,'scope','可见范围',{all:'全服',self:'仅触发玩家',world:'同维度'})+field(r,'text',r.action==='template'?'模板 · {player} {detail} {count}':'额外指令','area',false,'wide')))
+}
+function settings(){return panel(head('settings-2','事件与队列')+grid(fields(c,{enabled:'启用 AI',observeChat:'读取公屏',prefix:'可选呼叫前缀',blocked:'忽略玩家（英文逗号分隔）',...(personal?{}:{coordinates:'发送坐标'}),debug:'记录用量日志',cooldown:'事件冷却（秒）',playerCooldown:'玩家聊天冷却（秒）',sampleTicks:'采样间隔（Tick）',moveDistance:'移动阈值（格）',idleSeconds:'冷场时间（秒）',mergeSeconds:'合并窗口（秒）',queue:'排队上限',expiry:'请求有效期（秒）'}))+'<hr>'+head('messages-square','上下文和预算')+grid(fields(c,{context:'输入预算（Token）',history:'最近上下文条数',memoryLimit:'长期记忆条数',keepDays:'记忆保留天数',maxChars:'回复字数上限',dailyCalls:'每日调用上限',dailyTokens:'每日 Token 上限'})))}
+function source(){return panel(`<div class=row>${btn('check','应用并校验',()=>{if(applyRaw()){draw();note('配置已生效于编辑器')}})}${btn('rotate-ccw','放弃修改',()=>{raw=null;draw()})}</div><textarea class=code spellcheck=false oninput="dirty=true;raw=this.value">${esc(JSON.stringify(c,null,2))}</textarea>`)}
+function reset(x){c=x;prof=x.primary;person=x.active;idx=0;raw=null;draw()}
+function applyRaw(){if(raw===null)return true;try{let x=JSON.parse(raw);if(!valid(x))return false;reset(x);return true}catch(e){note(e.message);return false}}
+function valid(x){
+ try{
+ function ok(b,k){if(!b)throw Error('请检查 '+k)}
+ function shape(a,b,k){for(let [key,v] of Object.entries(b))ok(typeof a[key]===typeof v&&a[key]!==null&&(typeof v!='number'||Number.isSafeInteger(a[key])||['temperature','topP'].includes(key)),k+'.'+key)}
+ shape(x,defaults,'config')
+ ok(x.rules.length<=500&&Object.keys(x.personas).length<=100&&Object.keys(x.providers).length<=50,'档案或规则数量')
+ ok(x.schemaVersion===1&&x.prefix.trim()&&Array.isArray(x.rules)&&x.rules.length,'版本、前缀或规则')
+ ok(Object.hasOwn(x.providers,x.primary)&&(!x.fallback||Object.hasOwn(x.providers,x.fallback))&&Object.hasOwn(x.personas,x.active),'模型或人格引用')
+ for(let k of ['cooldown','playerCooldown','mergeSeconds','idleSeconds','history','memoryLimit','keepDays','moveDistance','queue','expiry','dailyCalls','dailyTokens','maxChars','sampleTicks','context'])ok(x[k]>=({moveDistance:1,queue:1,expiry:1,dailyCalls:1,dailyTokens:1,maxChars:1,sampleTicks:5,context:512}[k]??0)&&x[k]<=({maxChars:2000,queue:1000,history:5000,memoryLimit:50000,context:2000000}[k]??2147483647),k)
+ for(let [k,p] of Object.entries(x.providers)){
+ shape(p,defaults.providers.DeepSeek,k)
+ ok(k.trim()&&['deepseek','chat','responses'].includes(p.protocol)&&/^https?:\/\/\S+$/.test(p.baseUrl)&&p.model.trim()&&p.window>=1024&&p.maxOutput>0&&p.maxOutput<=p.window-512&&p.timeout>0&&p.timeout<=600&&p.retries>=0&&p.retries<=4&&!Array.isArray(p.headers)&&!Array.isArray(p.extra)&&Object.values(p.headers).every(v=>typeof v=='string'),k)}
+ for(let [k,p] of Object.entries(x.personas)){shape(p,defaults.personas['观察者'],k);ok(k.trim()&&p.prompt.trim()&&(!p.provider||Object.hasOwn(x.providers,p.provider))&&p.chance>=0&&p.chance<=100,k)}
+ function check(n,i){ok(i<16,'条件嵌套');if(['and','or','not'].includes(n.op)){ok(Array.isArray(n.children)&&(n.op!='not'||n.children.length===1),'条件组');n.children.forEach(a=>check(a,i+1))}
+ else ok(!n.children&&Object.hasOwn(labels,n.field)&&['eq','ne','contains','lte','gte'].includes(n.op)&&typeof n.value==='string','条件')}
+ x.rules.forEach((r,i)=>{shape(r,defaults.rules[0],'rules.'+i);ok(Object.hasOwn(events,r.event)&&r.cooldown>=0&&r.chance>=0&&r.chance<=100&&(!r.persona||Object.hasOwn(x.personas,r.persona))&&['all','self','world'].includes(r.scope)&&['ai','template','silent'].includes(r.action),r.name);check(r.when,0)})
+ return true
+ }catch(e){note(e.message);return false}
+}
+$('#file').onchange=async e=>{
+ let file=e.target.files[0];e.target.value='';if(!file)return
+ try{let x=JSON.parse(await file.text())
+ if(!online&&file.name.startsWith('keys')&&!x.schemaVersion&&Object.values(x).every(v=>typeof v==='string')){keys=Object.assign(Object.create(null),x);draw();note('已读取密钥');return}
+ if(!valid(x))return
+ let d=$('dialog')
+ d.innerHTML=`<h2>导入 ${esc(file.name)}</h2><small>${x.rules.length} 条规则 · ${Object.keys(x.personas).length} 套人格</small><pre>${esc(JSON.stringify(x,null,2))}</pre><div class=row>${btn('download','备份当前配置',()=>download(c,'backup.json'))}${btn('','取消',()=>d.close())}${btn('check','确认导入',()=>{d.close();dirty=true;reset(x)},'primary')}</div>`;d.showModal()
+ }catch(err){note(err.message)}
+}
+/*app*/
+</script></body></html>

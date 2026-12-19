@@ -1,0 +1,623 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "prefix": "@AI",
+  "observeChat": true,
+  "coordinates": false,
+  "blocked": "",
+  "primary": "DeepSeek",
+  "fallback": "",
+  "active": "观察者",
+  "cooldown": 45,
+  "playerCooldown": 5,
+  "moveDistance": 200,
+  "sampleTicks": 20,
+  "idleSeconds": 600,
+  "mergeSeconds": 4,
+  "queue": 24,
+  "expiry": 120,
+  "context": 8192,
+  "history": 100,
+  "keepDays": 30,
+  "memoryLimit": 500,
+  "maxChars": 180,
+  "dailyCalls": 300,
+  "dailyTokens": 500000,
+  "debug": false,
+  "providers": {
+    "DeepSeek": {
+      "protocol": "deepseek",
+      "baseUrl": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "window": 1000000,
+      "keyRef": "DEEPSEEK_API_KEY",
+      "stream": false,
+      "timeout": 90,
+      "retries": 1,
+      "maxOutput": 2048,
+      "temperature": -1,
+      "topP": -1,
+      "headers": {},
+      "extra": {},
+      "effort": "low",
+      "web": false
+    },
+    "OpenAI": {
+      "protocol": "responses",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-6.2-sol",
+      "window": 1050000,
+      "keyRef": "OPENAI_API_KEY",
+      "stream": false,
+      "timeout": 90,
+      "retries": 1,
+      "maxOutput": 2048,
+      "temperature": -1,
+      "topP": -1,
+      "headers": {},
+      "extra": {},
+      "effort": "low",
+      "web": false
+    },
+    "第三方 Flash": {
+      "protocol": "deepseek",
+      "baseUrl": "https://example.invalid/v1",
+      "model": "deepseek-v4.1-flash",
+      "window": 1000000,
+      "keyRef": "DEEPSEEK_API_KEY",
+      "stream": false,
+      "timeout": 90,
+      "retries": 1,
+      "maxOutput": 2048,
+      "temperature": -1,
+      "topP": -1,
+      "headers": {},
+      "extra": {},
+      "effort": "low",
+      "web": false
+    }
+  },
+  "personas": {
+    "观察者": {
+      "prompt": "你是世界的意识。用简短自然的中文参与玩家聊天，留意共同经历。",
+      "provider": "",
+      "chance": 100
+    },
+    "损友": {
+      "prompt": "你是幽默的老朋友，善意调侃，别嘲笑新手。",
+      "provider": "",
+      "chance": 100
+    },
+    "向导": {
+      "prompt": "你是生存向导，给出准确可行的建议，未知就直说。",
+      "provider": "",
+      "chance": 100
+    },
+    "史官": {
+      "prompt": "用古风短句记录冒险者的故事。",
+      "provider": "",
+      "chance": 100
+    }
+  },
+  "rules": [
+    {
+      "name": "主动提问",
+      "event": "talk",
+      "enabled": true,
+      "priority": 100,
+      "chance": 100,
+      "cooldown": 0,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "呼叫 AI",
+      "event": "mention",
+      "enabled": true,
+      "priority": 100,
+      "chance": 100,
+      "cooldown": 0,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "公共聊天",
+      "event": "chat",
+      "enabled": true,
+      "priority": 80,
+      "chance": 25,
+      "cooldown": 15,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "自然参与公屏发言。若明显是玩家间的闲聊且无需你参与，可以仅输出 [SKIP]。",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "玩家死亡",
+      "event": "death",
+      "enabled": true,
+      "priority": 57,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": true,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "获得物品",
+      "event": "gain",
+      "enabled": true,
+      "priority": 56,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": true,
+      "when": {
+        "op": "and",
+        "children": [
+          {
+            "field": "detail",
+            "op": "contains",
+            "value": "diamond"
+          }
+        ]
+      }
+    },
+    {
+      "name": "长途移动",
+      "event": "move",
+      "enabled": true,
+      "priority": 55,
+      "chance": 10,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "进入服务器",
+      "event": "join",
+      "enabled": true,
+      "priority": 54,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "离开服务器",
+      "event": "leave",
+      "enabled": false,
+      "priority": 53,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "复活",
+      "event": "respawn",
+      "enabled": false,
+      "priority": 52,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "受伤",
+      "event": "damage",
+      "enabled": false,
+      "priority": 51,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "击杀生物",
+      "event": "kill",
+      "enabled": false,
+      "priority": 50,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "玩家击杀",
+      "event": "pvp",
+      "enabled": true,
+      "priority": 49,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": true,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "切换维度",
+      "event": "dimension",
+      "enabled": true,
+      "priority": 48,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": true,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "天气变化",
+      "event": "weather",
+      "enabled": false,
+      "priority": 47,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "昼夜交替",
+      "event": "time",
+      "enabled": false,
+      "priority": 46,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "冷场",
+      "event": "idle",
+      "enabled": true,
+      "priority": 45,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "破坏方块",
+      "event": "break",
+      "enabled": false,
+      "priority": 44,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "使用物品",
+      "event": "use",
+      "enabled": false,
+      "priority": 43,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "方块交互",
+      "event": "interact",
+      "enabled": false,
+      "priority": 42,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "实体交互",
+      "event": "entity",
+      "enabled": false,
+      "priority": 41,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "发动攻击",
+      "event": "attack",
+      "enabled": false,
+      "priority": 40,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "物品减少",
+      "event": "loss",
+      "enabled": false,
+      "priority": 39,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "跨群系",
+      "event": "biome",
+      "enabled": false,
+      "priority": 38,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "生命垂危",
+      "event": "low",
+      "enabled": false,
+      "priority": 37,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "队伍变化",
+      "event": "team",
+      "enabled": false,
+      "priority": 36,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "更换装备",
+      "event": "equipment",
+      "enabled": false,
+      "priority": 35,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "获得进度",
+      "event": "advancement",
+      "enabled": true,
+      "priority": 34,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": true,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "放置方块",
+      "event": "place",
+      "enabled": false,
+      "priority": 33,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "合成物品",
+      "event": "craft",
+      "enabled": false,
+      "priority": 32,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    },
+    {
+      "name": "村民交易",
+      "event": "trade",
+      "enabled": false,
+      "priority": 31,
+      "chance": 70,
+      "cooldown": 90,
+      "persona": "",
+      "scope": "all",
+      "action": "ai",
+      "text": "",
+      "remember": false,
+      "when": {
+        "op": "and",
+        "children": []
+      }
+    }
+  ],
+  "keywords": "小麦,WordEcho",
+  "serverSummary": true,
+  "serverNotes": ""
+}

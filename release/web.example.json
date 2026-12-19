@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "bind": "0.0.0.0",
+  "port": -1,
+  "singleplayerFallbackPort": 40001,
+  "sessionMinutes": 720,
+  "initialAdminUsername": "schoolserve",
+  "initialAdminPassword": "123456",
+  "registration": true,
+  "shareGamePort": true,
+  "historyDays": 30,
+  "summaryFields": ["版本", "世界天数", "难度", "人数上限", "维度", "在线", "服务器说明", "历史统计"],
+  "allowedApiBases": ["https://api.deepseek.com", "https://api.openai.com/v1"]
+}

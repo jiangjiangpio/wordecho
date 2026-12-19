@@ -1,0 +1,1 @@
+{"required":true,"package":"wordecho.hooks","compatibilityLevel":"JAVA_21","mixins":["ProgressHook","CraftHook","PlaceHook","HttpHook"],"injectors":{"defaultRequire":1}}

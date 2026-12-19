@@ -1,0 +1,12 @@
+build/
+run/
+node_modules/
+*.jar
+!release/WordEcho-*.jar
+editor.html
+release/WorldMind*
+WorldMind*
+*.zip
+!WordEcho-0.1.2.zip
+*.log
+config/
